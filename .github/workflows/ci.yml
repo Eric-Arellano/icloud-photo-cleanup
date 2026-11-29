@@ -28,43 +28,7 @@ jobs:
       # makes a mismatch visible in the log.
       - name: Select Xcode 27.2
         run: |
-          ls -d /Applications/Xcode*.app
           sudo xcode-select --switch /Applications/Xcode_27.2.app
           swift --version
-      # TEMPORARY: settles whether Vision runs on the runner. Remove before merge.
-      - name: Vision probe
-        run: |
-          cat > "$RUNNER_TEMP/vision-probe.swift" <<'SWIFT'
-          import CoreGraphics
-          import Vision
-
-          let context = CGContext(
-              data: nil, width: 256, height: 256, bitsPerComponent: 8, bytesPerRow: 0,
-              space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)!
-          context.setFillColor(red: 0.9, green: 0.4, blue: 0.1, alpha: 1)
-          context.fill(CGRect(x: 32, y: 32, width: 128, height: 160))
-          let image = context.makeImage()!
-
-          func probe(_ name: String, _ run: () async throws -> String) async {
-              do { Swift.print("ok    \(name): \(try await run())") }
-              catch { Swift.print("FAIL  \(name): \(error)") }
-          }
-          await probe("GenerateImageFeaturePrintRequest") {
-              "\(try await GenerateImageFeaturePrintRequest().perform(on: image).data.count) bytes"
-          }
-          await probe("CalculateImageAestheticsScoresRequest") {
-              "\(try await CalculateImageAestheticsScoresRequest().perform(on: image).overallScore)"
-          }
-          await probe("ClassifyImageRequest") {
-              "\(try await ClassifyImageRequest().perform(on: image).count) labels"
-          }
-          await probe("DetectFaceCaptureQualityRequest") {
-              "\(try await DetectFaceCaptureQualityRequest().perform(on: image).count) faces"
-          }
-          await probe("RecognizeTextRequest") {
-              "\(try await RecognizeTextRequest().perform(on: image).count) lines"
-          }
-          SWIFT
-          swift "$RUNNER_TEMP/vision-probe.swift"
       - run: just lint
       - run: just test

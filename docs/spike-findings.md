@@ -117,9 +117,13 @@ read aggregates only and deleted nothing.
   capability (so no CloudKit and no iCloud Drive container) and no TestFlight. The paid program
   ($99/yr) lifts all of these.
 - **CI:** GitHub's `runs-on: xcode-27` image (GA 2026-10-15) runs macOS 27.0.1 with Xcode 27.0, 27.1
-  (default) and 27.2. Pin 27.2, which is this Mac's build (27B52). Still to verify: that the
-  standard label is free for public repos, and that Vision works on the runner. FoundationModels is
-  likely unavailable on CI VMs, so those tests skip themselves.
+  (default) and 27.2, at `/Applications/Xcode_27.2.app`. Pin 27.2, which is this Mac's build (27B52).
+  FoundationModels is likely unavailable on CI VMs, so those tests skip themselves.
+  - **Vision on the runner** (one synthetic 256 px image, 2026-11-29): feature prints, aesthetics
+    scores, classification and face capture quality work. `RecognizeTextRequest` fails with
+    `e5rtError("e5rt_e5_compiler_compile call failed", 11)`, so text-recognition tests skip on CI.
+    The aesthetics score differed from this Mac's in the third decimal (0.604 vs 0.599), so tests
+    compare Vision scores with a tolerance, or by order, never exactly.
 - **This Mac:** Xcode 27.2, Swift 6.4.2, `swift format` 6.4.4 (bundled), and the Apple Development
   certificate (Personal Team). The iPhone and iPad meant for `mobile-review.md` are on iOS 27
   with Apple Intelligence.
