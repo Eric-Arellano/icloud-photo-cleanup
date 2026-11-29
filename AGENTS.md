@@ -102,7 +102,7 @@ differ from an agent's defaults:
 
 Code splits by what it may import:
 
-- **`PhotoCleanupKit`**, the local Swift package, holds all logic. It imports no AppKit or UIKit,
+- **`PhotoCleanupKit`**, the local Swift package in `Packages/PhotoCleanupKit`, holds all logic. It imports no AppKit or UIKit,
   so it carries over to iOS, and holds nothing that needs the Photos permission at runtime, so
   its tests can't reach the real library.
 - **The app target** holds the views, the `@main` app, and the live PhotoKit adapters. A view

@@ -399,13 +399,10 @@ deleted.
   Swift Testing; iPad keyboards reuse it later. Views stay thin and get `#Preview`s fed by the
   demo library.
 - **Tooling:**
-  - Swift Testing for the package; XCUITest for flows on `--demo`.
-  - `swift format` (bundled), configured by `.swift-format`.
-  - A root `Justfile`: `just test` runs `swift test` + `xcodebuild test`, `just lint` runs
-    `swift format lint --strict`, `just build`, `just run-demo`.
-- **CI is GitHub Actions on `runs-on: xcode-27`** with Xcode 27.2 selected explicitly. It runs
-  `just lint`, `swift test`, and `xcodebuild build test` unsigned on the demo library. Tests that
-  need the on-device model skip when it's unavailable.
+  - XCUITest for flows on `--demo`.
+  - The `Justfile` gains `just build` and `just run-demo`, and `just test` adds `xcodebuild test`.
+- **CI** adds `xcodebuild build test` unsigned on the demo library. Tests that need the on-device
+  model skip when it's unavailable.
 
 ### How the human and the agents work
 

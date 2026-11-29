@@ -24,5 +24,36 @@ jobs:
         run: brew install just shellcheck
         env:
           HOMEBREW_NO_AUTO_UPDATE: "1"
+      # The image's default is 27.1; 27.2 is the development Mac's build. Printing the version
+      # makes a mismatch visible in the log.
+      - name: Select Xcode 27.2
+        run: |
+          ls -d /Applications/Xcode*.app
+          sudo xcode-select --switch /Applications/Xcode_27.2.app
+          swift --version
+      # TEMPORARY: settles whether Vision runs on the runner. Remove before merge.
+      - name: Vision probe
+        run: |
+          cat > "$RUNNER_TEMP/vision-probe.swift" <<'SWIFT'
+          import CoreGraphics
+          import Vision
+
+          let context = CGContext(
+              data: nil, width: 256, height: 256, bitsPerComponent: 8, bytesPerRow: 0,
+              space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)!
+          context.setFillColor(red: 0.9, green: 0.4, blue: 0.1, alpha: 1)
+          context.fill(CGRect(x: 32, y: 32, width: 128, height: 160))
+          let image = context.makeImage()!
+
+          let print = try await GenerateImageFeaturePrintRequest().perform(on: image)
+          let aesthetics = try await CalculateImageAestheticsScoresRequest().perform(on: image)
+          let labels = try await ClassifyImageRequest().perform(on: image)
+          let faces = try await DetectFaceCaptureQualityRequest().perform(on: image)
+          let text = try await RecognizeTextRequest().perform(on: image)
+          Swift.print("feature print: \(print.data.count) bytes")
+          Swift.print("aesthetics: overall \(aesthetics.overallScore), utility \(aesthetics.isUtility)")
+          Swift.print("labels: \(labels.count), faces: \(faces.count), text: \(text.count)")
+          SWIFT
+          swift "$RUNNER_TEMP/vision-probe.swift"
       - run: just lint
       - run: just test
