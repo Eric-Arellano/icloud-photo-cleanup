@@ -453,20 +453,13 @@ Packages/PhotoCleanupKit/       Package.swift; Sources/PhotoCleanupKit/{Store, L
 The rules are `AGENTS.md` § Hard rules. What's left here is how code will enforce the ones it
 doesn't yet:
 
-- **Nothing deletes or edits a photo.** PhotoKit *can* delete, so this is enforced in code.
-  - The only `PHPhotoLibrary.performChanges` call lives in `PhotoKitAlbumWriter`, and it uses only
-    `PHAssetCollectionChangeRequest` (create the album, add assets, remove assets).
-  - A package test scans the sources and fails on `deleteAssets`, `deleteAssetCollections`,
-    `PHAssetChangeRequest`, `PHContentEditingOutput`, `creationRequestForAsset`, and any
-    `performChanges` outside the writer.
+- **Nothing deletes or edits a photo.** Beyond the source scan:
   - A seeded property-style test (parameterized Swift Testing over generated libraries) asserts
     that no protected or undecided asset ever reaches the `AlbumWriter`.
 - **Suggestions never become decisions.** No code path turns a suggestion into a decision.
 - **No test reaches the network or the real library.**
-  - Package tests run under a trait that installs a `URLProtocol` failing every request.
   - `PhotoKitLibrary` lives in the app target, so package tests can't construct it.
   - UI tests always pass `--demo`.
-  - Each guard has its own test.
 - **Follow Apple's skills for SwiftUI and tests**, once agents can load them: `swiftui-specialist`
   and `swiftui-whats-new-27` when writing views, and `modernize-tests` for tests, via the
   `xcode-integration` plugin. Swift 6 language mode; no new `ObservableObject`.

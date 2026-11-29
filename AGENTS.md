@@ -17,12 +17,15 @@ rule below guards one of those facts, and says what enforces it.
 
 - **Nothing deletes or edits a photo.** The app's only write to the library is adding photos to
   one album and removing them, through `PHAssetCollectionChangeRequest`; a human deletes them
-  in Photos. `photos-guard.sh` denies scripting Photos; in code, not enforced yet.
+  in Photos. `photos-guard.sh` denies scripting Photos, and the source scan in
+  [`SourceScanTests.swift`](Packages/PhotoCleanupKit/Tests/PhotoCleanupKitTests/SourceScanTests.swift)
+  fails on any other PhotoKit change.
 - **Suggestions never become decisions.** Grouping, rules and the judge may suggest; only the
   review layer writes a decision, and only in response to a human's input. Not enforced yet.
 - **Nothing leaves the device.** No code sends image data or library metadata off the device, and
   the app has no network entitlement. Adding one, or any other path off the device, is the
-  author's decision, made in a plan. Not enforced yet.
+  author's decision, made in a plan. The source scan bans networking APIs in the package; the
+  app is not enforced yet.
 - **Reach the real library only through the app, and only when asked.** Work on the demo library
   (`--demo`). Don't read `~/Pictures` or the app's container, query a library's database, script
   Photos, or change the Photos permission. A binary run from a terminal gets the terminal's Photos
@@ -31,7 +34,8 @@ rule below guards one of those facts, and says what enforces it.
   [`.claude/hooks/photos-guard.sh`](.claude/hooks/photos-guard.sh), which denies or asks before the
   Bash equivalents and before launching the app without `--demo`.
 - **No test reaches the network or the real library.** Tests run on generated data, and UI tests
-  always launch with `--demo`. Not enforced yet.
+  always launch with `--demo`. Package tests run under the `.noNetwork` trait, which the source
+  scan requires on every suite; the rest is not enforced yet.
 - **No library data in the repo:** no images, thumbnails, identifiers, names, places or labels
   from the real library, in code, fixtures, commits or PR text. Aggregate counts are fine.
   Enforced only by reading the diff (§ Verifying a change).

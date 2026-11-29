@@ -12,8 +12,11 @@ The agent rules have landed: `AGENTS.md`, the guardrails in `.claude/` (settings
 and its test, the `format-file.sh` hook and `rules/swift.md`) and the vendored skills. So has an
 empty `Packages/PhotoCleanupKit` with one placeholder test, which `just test` runs with
 `swift test` and also builds for iOS, since only an iOS build fails on an AppKit import. CI runs
-`just lint` and `just test` on Xcode 27.2. The PRs left land in dependency order: the guard tests,
-the Xcode project, Xcode's agent tooling, and last the demo library and the app shell on it. Each
+`just lint` and `just test` on Xcode 27.2. The guard tests have landed too: the source scan in
+`SourceScanTests.swift` reads `Packages/` and `App/`, and every top-level suite in the package's
+tests must carry the `.noNetwork` trait, so each new package suite starts `@Suite(.noNetwork)`.
+The PRs left land in dependency order: the Xcode project, Xcode's agent tooling, and last the
+demo library and the app shell on it. Each
 adds to `AGENTS.md` § Where code goes the directory it creates.
 
 Facts from [`docs/spike-findings.md`](../../docs/spike-findings.md) this plan depends on:
@@ -75,34 +78,7 @@ Facts from [`docs/spike-findings.md`](../../docs/spike-findings.md) this plan de
   PRs, as in the siblings. `just` recipes are the one definition of each check, and CI calls them
   rather than repeating the commands.
 
-## PR 1: Guard tests
-
-Each guard gets its own test that proves it fails when it should. These are the package's first real
-tests, so the placeholder test goes.
-
-- **The source scan** (a package test that reads the repo's Swift files from `#filePath`):
-  - fails on `deleteAssets`, `deleteAssetCollections`, `PHAssetChangeRequest`,
-    `PHContentEditingOutput`, `creationRequestForAsset`, and any `performChanges` outside
-    `PhotoKitAlbumWriter`, in both `Packages/` and `App/`;
-  - fails on `URLSession`, `NWConnection` and `import Network` in the package, so the package has
-    no path off the device to begin with;
-  - matches whole identifiers, skips its own file (which has to name them all), and reports file
-    and line.
-  - Its test runs the matcher on sample sources: a violation, one inside the writer, and one in a
-    comment, where it must still fail.
-- **The network kill switch:** a Swift Testing trait (`TestScoping`) that registers a `URLProtocol`
-  failing every request.
-  - It registers once and never unregisters, because registration is process-wide and tests run
-    in parallel.
-  - `URLProtocol.registerClass` reaches `URLSession.shared` but not a session built from its own
-    configuration, which is why the scan bans `URLSession` in the package outright.
-  - **Open:** how the trait reaches every test. Swift Testing has no global trait. The two options:
-    one root suite that every suite nests in through extensions, or a check in the source scan
-    that every top-level `@Suite` carries the trait. Pick the one that's harder to forget.
-  - Its test makes a request through `URLSession.shared` and expects the failure.
-- Move the matching bullets of `docs/design.md` § Guardrails into these tests' file headers.
-
-## PR 2: The Xcode project and signing
+## PR 1: The Xcode project and signing
 
 - Create the macOS App project from Xcode's template (SwiftUI, Swift Testing, UI tests), by hand
   in Xcode. Convert it to synchronized folders, move build settings into `Config/Base.xcconfig`
@@ -112,12 +88,14 @@ tests, so the placeholder test goes.
   `NSPhotoLibraryUsageDescription`, the macOS 27 deployment target and the bundle ID (see
   Decisions).
   Each `.xcconfig` setting that a later change could plausibly undo gets a comment on why.
+- The app target's sources go in `App/`, which the source scan already reads; anywhere else and
+  the scan silently misses them.
 - Two shared schemes: `PhotoCleanup`, whose Run passes `--demo`, and `PhotoCleanup (Real
-  library)`, which doesn't. Until PR 4, `--demo` changes nothing, because nothing reads the
+  library)`, which doesn't. Until PR 3, `--demo` changes nothing, because nothing reads the
   library yet.
 - `PhotoCleanupKit` wired in, with an About screen that shows the version.
 - `AppUITests` with one launch test through a `launchDemo()` helper, the only way UI tests launch
-  the app, so CI proves UI tests run on the runner well before PR 5.
+  the app, so CI proves UI tests run on the runner well before PR 4.
 - `Justfile`: `build`, and `test` adds `xcodebuild test`. CI adds `xcodebuild build test`
   unsigned. **Open:** whether `CODE_SIGNING_ALLOWED=NO` lets the UI-test runner launch on macOS,
   or it needs ad-hoc signing (`CODE_SIGN_IDENTITY=-`). Find out in CI, not locally.
@@ -127,7 +105,7 @@ tests, so the placeholder test goes.
 - Move what this PR enacts out of `docs/design.md` § Architecture and stack (project setup,
   sandbox) into the xcconfig comments and the README.
 
-## PR 3: Xcode's agent tooling
+## PR 2: Xcode's agent tooling
 
 - **First:** work out how the VS Code Claude Code extension loads the `xcode-integration`
   plugin's skills and MCP server (a local plugin marketplace, or an export into a gitignored
@@ -143,7 +121,7 @@ tests, so the placeholder test goes.
   `modernize-tests`) lands here, once agents can load them.
 - Move § How the human and the agents work out of `docs/design.md`, leaving a pointer.
 
-## PR 4: `PhotoLibrarySource` and the demo library
+## PR 3: `PhotoLibrarySource` and the demo library
 
 Package only, so review can focus on the protocol's shape, which every later plan builds on.
 
@@ -160,7 +138,7 @@ Package only, so review can focus on the protocol's shape, which every later pla
   - a session that crosses midnight on a month's last day.
 - Tests: the same seed gives the same library, and each scenario above is present.
 
-## PR 5: App shell on the demo library
+## PR 4: App shell on the demo library
 
 - An app window that, with `--demo`, reads from `DemoLibrary` and shows a timeline placeholder.
   Without `--demo` it shows an empty state; nothing constructs a live library until
@@ -171,12 +149,11 @@ Package only, so review can focus on the protocol's shape, which every later pla
 ## Verification
 
 - Every PR: `just lint && just test` locally, and CI green.
-- PR 1: each guard's own test fails when its guard is removed (check this once, by hand).
-- PR 2, by hand: build signed with the Personal Team, launch with `open` from the real-library
+- PR 1, by hand: build signed with the Personal Team, launch with `open` from the real-library
   scheme, see the Photos prompt name this app, rebuild after a code change, and confirm it doesn't
   prompt again. In a fresh worktree, a signed build works without copying anything by hand.
-- PR 3: an agent builds and renders the About screen's preview through MCP.
-- PR 5: the UI test passes, and the rendered previews show demo content.
+- PR 2: an agent builds and renders the About screen's preview through MCP.
+- PR 4: the UI test passes, and the rendered previews show demo content.
 
 ## Steps for the human
 
@@ -184,5 +161,5 @@ Package only, so review can focus on the protocol's shape, which every later pla
   and protect `main` with the CI check required. Agents can't change repo settings.
 - Once, by hand: in a fresh agent session, asking to `open` the app without `--demo` gets a
   prompt, and `tccutil reset Photos` is denied.
-- Before PR 2: Xcode signed in, with the Apple Development certificate and WWDR G3 installed
+- Before PR 1: Xcode signed in, with the Apple Development certificate and WWDR G3 installed
   (already done on this Mac).
