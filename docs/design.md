@@ -278,7 +278,7 @@ deleted.
   MCP tools, previews, automatic signing and the iOS target all assume a project. Also rejected:
   XcodeGen/Tuist, to revisit only if pbxproj churn becomes a problem.*
 - **App Sandbox on, with no network entitlement by default.** The only entitlement is the Photos
-  library. iCloud downloads go through PhotoKit's system service. *To verify in foundation PR 1:*
+  library. iCloud downloads go through PhotoKit's system service. *To verify in inventory PR 3:*
   that hero downloads work without `com.apple.security.network.client`. The entitlement arrives
   only with `claude-second-opinion.md`, if ever.
 - **Identity: cloud identifiers.** Every table that records your choices (decisions, deferrals,
@@ -431,7 +431,7 @@ deleted.
 
 Apple's skills come from the `xcode-integration` plugin, which Xcode refreshes with each release,
 so they aren't vendored. How the VS Code extension loads them (a local plugin marketplace, or an
-export into a gitignored skills folder) is foundation PR 1's first task. The sibling skills
+export into a gitignored skills folder) is foundation PR 4's first task. The sibling skills
 (plan-adopt, plan-advance, test-rigor, prune-comments) are vendored as before.
 
 ### Layout (target)
@@ -451,10 +451,10 @@ Packages/PhotoCleanupKit/       Package.swift; Sources/PhotoCleanupKit/{Store, L
 .github/                        workflows/ci.yml  dependabot.yml (swift, github-actions; grouped)
 ```
 
-### Guardrails (AGENTS.md hard rules, enforced where possible)
+### Guardrails (enforcement still to come)
 
-This app reads a private photo library and can add to and remove from its albums, and the repo is
-public. Each rule guards one of those facts.
+The rules are `AGENTS.md` § Hard rules. What's left here is how code will enforce the ones it
+doesn't yet:
 
 - **Nothing deletes or edits a photo.** PhotoKit *can* delete, so this is enforced in code.
   - The only `PHPhotoLibrary.performChanges` call lives in `PhotoKitAlbumWriter`, and it uses only
@@ -464,32 +464,17 @@ public. Each rule guards one of those facts.
     `performChanges` outside the writer.
   - A seeded property-style test (parameterized Swift Testing over generated libraries) asserts
     that no protected or undecided asset ever reaches the `AlbumWriter`.
-  - `.claude/hooks/photos-guard.sh` (PreToolUse, Bash) **denies** `osascript` that mentions Photos
-    and `tccutil`, and **asks** before launching the built app without `--demo`.
 - **Suggestions never become decisions.** No code path turns a suggestion into a decision.
-  Decisions are written only by the review layer in response to your input.
-- **Photos stay on your devices.** No code sends image data or library metadata off the device.
-  The app has no network entitlement. Adding one, or any other path off the device, is a decision
-  for you, made in a plan.
 - **No test reaches the network or the real library.**
   - Package tests run under a trait that installs a `URLProtocol` failing every request.
   - `PhotoKitLibrary` lives in the app target, so package tests can't construct it.
   - UI tests always pass `--demo`.
   - Each guard has its own test.
-- **No library data in the repo.** That means no images, thumbnails, identifiers, names, places or
-  labels from the real library in code, fixtures, tests, commits or PR text. Aggregate counts are
-  fine. Agents work on the demo library, and open the app's container or launch the app on the real
-  library only when asked. `settings.json` denies `Read` under `~/Pictures/**` and the app's
-  container.
-- **Ask before adding a dependency.** Prefer Apple's frameworks, then simple first-party code. This
-  plan currently needs none.
-- **Follow Apple's skills for SwiftUI and tests.** Use `swiftui-specialist` and
-  `swiftui-whats-new-27` when writing views, and `modernize-tests` for tests, via the
+- **Follow Apple's skills for SwiftUI and tests**, once agents can load them: `swiftui-specialist`
+  and `swiftui-whats-new-27` when writing views, and `modernize-tests` for tests, via the
   `xcode-integration` plugin. Swift 6 language mode; no new `ObservableObject`.
 
-**Verifying a change** is `just lint && just test`, plus rendered previews and the UI test for UI
-changes. Everything else is copied from the siblings' AGENTS.md: comments, docs, testing
-philosophy, PR sizing, and Off limits.
+**Verifying a change** gains rendered previews and the UI test for UI changes.
 
 ## Roadmap
 

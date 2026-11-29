@@ -6,7 +6,7 @@
 on close calls.** It's a decision in itself, because it adds a network entitlement to an app that
 otherwise has none, and sends photos to Anthropic. Until then it's the record of what such a judge
 would look like. Design: [`docs/design.md`](../../docs/design.md) § Decisions so far (on-device
-first) and § Guardrails (photos stay on your devices).
+first), and [`AGENTS.md`](../../AGENTS.md) § Hard rules (nothing leaves the device).
 
 ## Decisions
 
