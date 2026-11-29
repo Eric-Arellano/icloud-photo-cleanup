@@ -428,7 +428,7 @@ deleted.
 
 Apple's skills come from the `xcode-integration` plugin, which Xcode refreshes with each release,
 so they aren't vendored. How the VS Code extension loads them (a local plugin marketplace, or an
-export into a gitignored skills folder) is foundation PR 4's first task. The sibling skills
+export into a gitignored skills folder) is foundation PR 3's first task. The sibling skills
 (plan-adopt, plan-advance, test-rigor, prune-comments) are vendored as before.
 
 ### Layout (target)
