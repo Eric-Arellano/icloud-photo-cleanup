@@ -24,7 +24,7 @@ Facts from [`docs/spike-findings.md`](../../docs/spike-findings.md) this plan de
 - **The permission is scoped to the app** when it's launched with `open`. A binary run from a
   terminal gets the terminal's permission instead, which is why no CLI touches the real library.
 - **CI:** GitHub's `runs-on: xcode-27` image has Xcode 27.0, 27.1 (default) and 27.2. Pin 27.2,
-  the development Mac's build. **Open:** whether the standard label is free for public repos, and
+  the development Mac's build. The standard label runs free for this public repo. **Open:**
   whether Vision runs on the runner. FoundationModels likely doesn't, so those tests skip.
 - **Xcode's agent tooling:** `xcrun mcpbridge` exposes build, tests, preview rendering, LLDB and
   simulator tools while Xcode is open with "Allow External Agents to Use Xcode Tools" on. Xcode
@@ -197,8 +197,7 @@ Package only, so review can focus on the protocol's shape, which every later pla
 ## Steps for you
 
 - Now, while the agent-guide PR is open: in the GitHub repo settings, allow squash merge only,
-  and protect `main` with the CI check required. Agents can't change repo settings. Its first CI
-  run also settles the **Open** question above on whether `xcode-27` is free for a public repo.
+  and protect `main` with the CI check required. Agents can't change repo settings.
 - Once, by hand: in a fresh agent session, asking to `open` the app without `--demo` gets a
   prompt, and `tccutil reset Photos` is denied.
 - Before PR 3: Xcode signed in, with the Apple Development certificate and WWDR G3 installed
