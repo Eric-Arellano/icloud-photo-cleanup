@@ -1,0 +1,33 @@
+# iCloud Photos cleanup
+
+A native Mac app (and later iPhone/iPad) for working through a large iCloud Photos backlog in
+short sessions. It sorts and ranks; a person makes every decision.
+
+- **Similar shots:** it groups near-identical frames of one moment and suggests the keeper.
+- **Low-value photos:** it flags screenshots, receipts, parking spots and accidental shots for
+  review a page at a time.
+
+**What it never does:** delete or edit a photo, or send photos off the device. Photos marked for
+deletion go into one album, which you delete yourself in Photos, where Recently Deleted keeps them
+for 30 days. Ranking and judging run on-device with Apple Vision and Apple's on-device model.
+
+It's also a learning project: a first Swift and SwiftUI app, built through agent-driven
+development.
+
+## Status
+
+Designed, not yet built. There's no code yet.
+
+- [`docs/design.md`](docs/design.md): the product and architecture, as first drafted.
+- [`docs/spike-findings.md`](docs/spike-findings.md): what a feasibility spike measured.
+- [`.claude/plans/`](.claude/plans/): one plan per feature in flight, broken into PRs.
+  `repo-foundation.md` comes first.
+
+## Requirements (planned)
+
+macOS 27 with Xcode 27.2, and a free Apple Developer account. Setup instructions arrive with the
+first app code.
+
+## License
+
+MIT

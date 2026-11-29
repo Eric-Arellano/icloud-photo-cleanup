@@ -1,0 +1,15 @@
+# OS
+.DS_Store
+
+# Xcode and SwiftPM build output
+DerivedData/
+.build/
+xcuserdata/
+*.xcuserstate
+.swiftpm/
+
+# Holds DEVELOPMENT_TEAM; the committed Config/Local.xcconfig.example shows its shape.
+Config/Local.xcconfig
+
+# Local agent state
+/.claude/settings.local.json
