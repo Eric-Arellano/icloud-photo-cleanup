@@ -45,14 +45,25 @@ jobs:
           context.fill(CGRect(x: 32, y: 32, width: 128, height: 160))
           let image = context.makeImage()!
 
-          let print = try await GenerateImageFeaturePrintRequest().perform(on: image)
-          let aesthetics = try await CalculateImageAestheticsScoresRequest().perform(on: image)
-          let labels = try await ClassifyImageRequest().perform(on: image)
-          let faces = try await DetectFaceCaptureQualityRequest().perform(on: image)
-          let text = try await RecognizeTextRequest().perform(on: image)
-          Swift.print("feature print: \(print.data.count) bytes")
-          Swift.print("aesthetics: overall \(aesthetics.overallScore), utility \(aesthetics.isUtility)")
-          Swift.print("labels: \(labels.count), faces: \(faces.count), text: \(text.count)")
+          func probe(_ name: String, _ run: () async throws -> String) async {
+              do { Swift.print("ok    \(name): \(try await run())") }
+              catch { Swift.print("FAIL  \(name): \(error)") }
+          }
+          await probe("GenerateImageFeaturePrintRequest") {
+              "\(try await GenerateImageFeaturePrintRequest().perform(on: image).data.count) bytes"
+          }
+          await probe("CalculateImageAestheticsScoresRequest") {
+              "\(try await CalculateImageAestheticsScoresRequest().perform(on: image).overallScore)"
+          }
+          await probe("ClassifyImageRequest") {
+              "\(try await ClassifyImageRequest().perform(on: image).count) labels"
+          }
+          await probe("DetectFaceCaptureQualityRequest") {
+              "\(try await DetectFaceCaptureQualityRequest().perform(on: image).count) faces"
+          }
+          await probe("RecognizeTextRequest") {
+              "\(try await RecognizeTextRequest().perform(on: image).count) lines"
+          }
           SWIFT
           swift "$RUNNER_TEMP/vision-probe.swift"
       - run: just lint
