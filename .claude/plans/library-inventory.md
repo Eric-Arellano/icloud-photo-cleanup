@@ -91,3 +91,5 @@ Facts from [`docs/spike-findings.md`](../../docs/spike-findings.md) this plan de
   (allowing for photos added since).
 - PR 3: preparing a demo month twice does no work the second time; bumping `metricsVersion` redoes
   only that step.
+- PR 3, by hand on the real library: a 2048 px hero of an iCloud-only photo downloads with no
+  network entitlement (moved here from `repo-foundation.md`, which set the sandbox up).

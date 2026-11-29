@@ -1,0 +1,4 @@
+# Config/Local.xcconfig holds DEVELOPMENT_TEAM and is never committed, so each new worktree copies
+# it and a signed build works there without setup. Only what .worktreeinclude lists is copied.
+[post-start]
+local-xcconfig = "wt step copy-ignored --require-include"

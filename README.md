@@ -16,7 +16,9 @@ development.
 
 ## Status
 
-Designed, not yet built. There's no code yet.
+Designed, not yet built. There's no app code yet. What's set up so far is the agent workflow:
+[`AGENTS.md`](AGENTS.md) and the guardrails in [`.claude/`](.claude/), plus CI running
+`just lint` and `just test`.
 
 - [`docs/design.md`](docs/design.md): the product and architecture, as first drafted.
 - [`docs/spike-findings.md`](docs/spike-findings.md): what a feasibility spike measured.

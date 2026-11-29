@@ -7,7 +7,7 @@
 > These are a dated record, not a spec: macOS, Xcode and the library all move. When a later PR
 > re-measures something, note the new figure next to the old one, or move it to a comment on the
 > code it now justifies (a grouping threshold, say) and delete it here. Library figures are
-> aggregates only, per the "no library data in the repo" rule in `design.md` § Guardrails.
+> aggregates only, per the "no library data in the repo" rule in `AGENTS.md` § Hard rules.
 
 The spike was a throwaway SwiftUI app and a command-line probe, both kept outside the repo. It
 read aggregates only and deleted nothing.
