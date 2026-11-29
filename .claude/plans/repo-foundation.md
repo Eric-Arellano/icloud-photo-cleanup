@@ -9,8 +9,10 @@ agent-loop decisions (§ Architecture and stack, § How the human and the agents
 § Guardrails).
 
 The agent rules have landed: `AGENTS.md`, the guardrails in `.claude/` (settings, `photos-guard.sh`
-and its test), the vendored skills, a `Justfile` whose `lint` and `test` cover only the hooks, and
-CI running them on `xcode-27`. The PRs left land in dependency order: the package, the guard tests,
+and its test, the `format-file.sh` hook and `rules/swift.md`) and the vendored skills. So has an
+empty `Packages/PhotoCleanupKit` with one placeholder test, which `just test` runs with
+`swift test` and also builds for iOS, since only an iOS build fails on an AppKit import. CI runs
+`just lint` and `just test` on Xcode 27.2. The PRs left land in dependency order: the guard tests,
 the Xcode project, Xcode's agent tooling, and last the demo library and the app shell on it. Each
 adds to `AGENTS.md` § Where code goes the directory it creates.
 
@@ -24,8 +26,9 @@ Facts from [`docs/spike-findings.md`](../../docs/spike-findings.md) this plan de
 - **The permission is scoped to the app** when it's launched with `open`. A binary run from a
   terminal gets the terminal's permission instead, which is why no CLI touches the real library.
 - **CI:** GitHub's `runs-on: xcode-27` image has Xcode 27.0, 27.1 (default) and 27.2. Pin 27.2,
-  the development Mac's build. The standard label runs free for this public repo. **Open:**
-  whether Vision runs on the runner. FoundationModels likely doesn't, so those tests skip.
+  the development Mac's build. The standard label runs free for this public repo. Vision runs
+  there except `RecognizeTextRequest`, so text-recognition tests skip on CI, and its scores differ
+  slightly from the Mac's. FoundationModels likely doesn't run, so those tests skip.
 - **Xcode's agent tooling:** `xcrun mcpbridge` exposes build, tests, preview rendering, LLDB and
   simulator tools while Xcode is open with "Allow External Agents to Use Xcode Tools" on. Xcode
   also exports a Claude Code plugin, `xcode-integration`, with that MCP config and 16 Apple
@@ -72,29 +75,10 @@ Facts from [`docs/spike-findings.md`](../../docs/spike-findings.md) this plan de
   PRs, as in the siblings. `just` recipes are the one definition of each check, and CI calls them
   rather than repeating the commands.
 
-## PR 1: Swift package, formatting and CI on macOS
+## PR 1: Guard tests
 
-- `Packages/PhotoCleanupKit`: `Package.swift` with Swift 6 language mode, macOS 27 (and iOS 27,
-  so an AppKit import fails to build), and one placeholder test so `swift test` has something to
-  run. PR 2 adds the first real tests.
-- `.swift-format`, settled once so formatting churn never shows up in review: line length,
-  indentation and the rules that differ from the defaults, each with a comment saying why.
-- `.claude/hooks/format-file.sh` (PostToolUse): `.swift` files get `swift format --in-place`.
-  Like the Anki hook, it always exits 0, and `just lint` is the gate.
-- `.claude/rules/swift.md`, scoped to `**/*.swift`, which the vendored `test-rigor` already
-  loads: Swift 6 idioms, `@Observable`, Swift Testing over XCTest, `@MainActor` only where a view
-  needs it, and where things live. It points to Apple's skills rather than restating them.
-- `Justfile`: `test` adds `swift test --package-path Packages/PhotoCleanupKit`; `lint` adds
-  `swift format lint --strict --recursive`.
-- **CI:** before `just lint` and `just test`, select Xcode 27.2 explicitly (`xcode-select`, with
-  the path checked against the image) and print `swift --version` so a mismatch shows in the log.
-  Settle whether Vision runs on the runner: a throwaway CI step runs one
-  Vision request and is removed before merge, and the answer goes in `docs/spike-findings.md`.
-- README: how to run `just test` and `just lint`.
-
-## PR 2: Guard tests
-
-Each guard gets its own test that proves it fails when it should.
+Each guard gets its own test that proves it fails when it should. These are the package's first real
+tests, so the placeholder test goes.
 
 - **The source scan** (a package test that reads the repo's Swift files from `#filePath`):
   - fails on `deleteAssets`, `deleteAssetCollections`, `PHAssetChangeRequest`,
@@ -118,7 +102,7 @@ Each guard gets its own test that proves it fails when it should.
   - Its test makes a request through `URLSession.shared` and expects the failure.
 - Move the matching bullets of `docs/design.md` § Guardrails into these tests' file headers.
 
-## PR 3: The Xcode project and signing
+## PR 2: The Xcode project and signing
 
 - Create the macOS App project from Xcode's template (SwiftUI, Swift Testing, UI tests), by hand
   in Xcode. Convert it to synchronized folders, move build settings into `Config/Base.xcconfig`
@@ -129,11 +113,11 @@ Each guard gets its own test that proves it fails when it should.
   Decisions).
   Each `.xcconfig` setting that a later change could plausibly undo gets a comment on why.
 - Two shared schemes: `PhotoCleanup`, whose Run passes `--demo`, and `PhotoCleanup (Real
-  library)`, which doesn't. Until PR 5, `--demo` changes nothing, because nothing reads the
+  library)`, which doesn't. Until PR 4, `--demo` changes nothing, because nothing reads the
   library yet.
 - `PhotoCleanupKit` wired in, with an About screen that shows the version.
 - `AppUITests` with one launch test through a `launchDemo()` helper, the only way UI tests launch
-  the app, so CI proves UI tests run on the runner well before PR 6.
+  the app, so CI proves UI tests run on the runner well before PR 5.
 - `Justfile`: `build`, and `test` adds `xcodebuild test`. CI adds `xcodebuild build test`
   unsigned. **Open:** whether `CODE_SIGNING_ALLOWED=NO` lets the UI-test runner launch on macOS,
   or it needs ad-hoc signing (`CODE_SIGN_IDENTITY=-`). Find out in CI, not locally.
@@ -143,7 +127,7 @@ Each guard gets its own test that proves it fails when it should.
 - Move what this PR enacts out of `docs/design.md` § Architecture and stack (project setup,
   sandbox) into the xcconfig comments and the README.
 
-## PR 4: Xcode's agent tooling
+## PR 3: Xcode's agent tooling
 
 - **First:** work out how the VS Code Claude Code extension loads the `xcode-integration`
   plugin's skills and MCP server (a local plugin marketplace, or an export into a gitignored
@@ -159,7 +143,7 @@ Each guard gets its own test that proves it fails when it should.
   `modernize-tests`) lands here, once agents can load them.
 - Move § How the human and the agents work out of `docs/design.md`, leaving a pointer.
 
-## PR 5: `PhotoLibrarySource` and the demo library
+## PR 4: `PhotoLibrarySource` and the demo library
 
 Package only, so review can focus on the protocol's shape, which every later plan builds on.
 
@@ -176,7 +160,7 @@ Package only, so review can focus on the protocol's shape, which every later pla
   - a session that crosses midnight on a month's last day.
 - Tests: the same seed gives the same library, and each scenario above is present.
 
-## PR 6: App shell on the demo library
+## PR 5: App shell on the demo library
 
 - An app window that, with `--demo`, reads from `DemoLibrary` and shows a timeline placeholder.
   Without `--demo` it shows an empty state; nothing constructs a live library until
@@ -187,12 +171,12 @@ Package only, so review can focus on the protocol's shape, which every later pla
 ## Verification
 
 - Every PR: `just lint && just test` locally, and CI green.
-- PR 2: each guard's own test fails when its guard is removed (check this once, by hand).
-- PR 3, by hand: build signed with the Personal Team, launch with `open` from the real-library
+- PR 1: each guard's own test fails when its guard is removed (check this once, by hand).
+- PR 2, by hand: build signed with the Personal Team, launch with `open` from the real-library
   scheme, see the Photos prompt name this app, rebuild after a code change, and confirm it doesn't
   prompt again. In a fresh worktree, a signed build works without copying anything by hand.
-- PR 4: an agent builds and renders the About screen's preview through MCP.
-- PR 6: the UI test passes, and the rendered previews show demo content.
+- PR 3: an agent builds and renders the About screen's preview through MCP.
+- PR 5: the UI test passes, and the rendered previews show demo content.
 
 ## Steps for the human
 
@@ -200,5 +184,5 @@ Package only, so review can focus on the protocol's shape, which every later pla
   and protect `main` with the CI check required. Agents can't change repo settings.
 - Once, by hand: in a fresh agent session, asking to `open` the app without `--demo` gets a
   prompt, and `tccutil reset Photos` is denied.
-- Before PR 3: Xcode signed in, with the Apple Development certificate and WWDR G3 installed
+- Before PR 2: Xcode signed in, with the Apple Development certificate and WWDR G3 installed
   (already done on this Mac).

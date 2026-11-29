@@ -16,9 +16,9 @@ development.
 
 ## Status
 
-Designed, not yet built. There's no app code yet. What's set up so far is the agent workflow:
-[`AGENTS.md`](AGENTS.md) and the guardrails in [`.claude/`](.claude/), plus CI running
-`just lint` and `just test`.
+Designed, not yet built. There's no app yet: what's set up so far is the agent workflow
+([`AGENTS.md`](AGENTS.md) and the guardrails in [`.claude/`](.claude/)), an empty Swift package
+for the app's logic, and CI.
 
 - [`docs/design.md`](docs/design.md): the product and architecture, as first drafted.
 - [`docs/spike-findings.md`](docs/spike-findings.md): what a feasibility spike measured.
@@ -29,6 +29,16 @@ Designed, not yet built. There's no app code yet. What's set up so far is the ag
 
 macOS 27 with Xcode 27.2, and a free Apple Developer account. Setup instructions arrive with the
 first app code.
+
+## Development
+
+Install [`just`](https://github.com/casey/just) and `shellcheck` with `brew install just
+shellcheck`. Then:
+
+- `just test` runs every test;
+- `just lint` checks formatting and the hook scripts, and `just fmt` fixes the formatting.
+
+CI runs the same `just lint` and `just test`.
 
 ## License
 

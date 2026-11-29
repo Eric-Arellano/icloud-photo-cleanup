@@ -1,0 +1,12 @@
+// swift format reads this as JSON5, so it can carry comments. Only settings that differ from
+// `swift format dump-configuration` are listed; everything else is the bundled default.
+{
+  "version": 1,
+  // Xcode indents with 4 spaces, as do its templates and Apple's sample code, so files edited in
+  // Xcode don't fight the formatter. The default is 2.
+  "indentation": { "spaces": 4 },
+  "rules": {
+    // AGENTS.md asks for early `guard` returns so the main logic isn't nested.
+    "UseEarlyExits": true
+  }
+}
