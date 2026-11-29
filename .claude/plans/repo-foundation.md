@@ -78,7 +78,7 @@ Facts from [`docs/spike-findings.md`](../../docs/spike-findings.md) this plan de
 ## PR 1: Guard tests
 
 Each guard gets its own test that proves it fails when it should. These are the package's first real
-tests, so the placeholder test and source file go.
+tests, so the placeholder test goes.
 
 - **The source scan** (a package test that reads the repo's Swift files from `#filePath`):
   - fails on `deleteAssets`, `deleteAssetCollections`, `PHAssetChangeRequest`,
