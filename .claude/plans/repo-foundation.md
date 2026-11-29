@@ -5,7 +5,7 @@
 The first plan: it lands before everything else, and leaves a repo where an agent can make a
 change, check it the cheap way, and be stopped before it touches the real library. The overall
 design is in [`docs/design.md`](../../docs/design.md); this plan enacts its tooling and
-agent-loop decisions (§ Architecture and stack, § How you and the agents work, § Layout,
+agent-loop decisions (§ Architecture and stack, § How the human and the agents work, § Layout,
 § Guardrails).
 
 The agent rules have landed: `AGENTS.md`, the guardrails in `.claude/` (settings, `photos-guard.sh`
@@ -151,13 +151,13 @@ Each guard gets its own test that proves it fails when it should.
 - `.mcp.json` with the `xcode` server (`xcrun mcpbridge`) and `enabledMcpjsonServers` in the
   settings. Allow the read-only and build tools; ask before its run tool. `AGENTS.md` says how to
   turn on "Allow External Agents" and what works when Xcode is closed (`just`, `swift test`).
-- `AGENTS.md` § Verifying a change gains the loop from `docs/design.md` § How you and the agents
+- `AGENTS.md` § Verifying a change gains the loop from `docs/design.md` § How the human and the agents
   work, cheapest check first: `swift test`; build with MCP `BuildProject`; render the affected
   `#Preview`s with `RenderPreview` and look at them; the UI test on `--demo`; the real library
   only when asked. Try each step on the About screen before writing it down.
 - The hard rule to follow Apple's skills (`swiftui-specialist`, `swiftui-whats-new-27`,
   `modernize-tests`) lands here, once agents can load them.
-- Move § How you and the agents work out of `docs/design.md`, leaving a pointer.
+- Move § How the human and the agents work out of `docs/design.md`, leaving a pointer.
 
 ## PR 5: `PhotoLibrarySource` and the demo library
 
@@ -194,7 +194,7 @@ Package only, so review can focus on the protocol's shape, which every later pla
 - PR 4: an agent builds and renders the About screen's preview through MCP.
 - PR 6: the UI test passes, and the rendered previews show demo content.
 
-## Steps for you
+## Steps for the human
 
 - Now, while the agent-guide PR is open: in the GitHub repo settings, allow squash merge only,
   and protect `main` with the CI check required. Agents can't change repo settings.

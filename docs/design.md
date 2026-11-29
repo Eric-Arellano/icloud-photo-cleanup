@@ -407,9 +407,9 @@ deleted.
   `just lint`, `swift test`, and `xcodebuild build test` unsigned on the demo library. Tests that
   need the on-device model skip when it's unavailable.
 
-### How you and the agents work
+### How the human and the agents work
 
-**Where you work:**
+**Where the human works:**
 - **VS Code is home.** The Claude Code extension, plans, diffs, git and PRs stay as they are. Add
   the official Swift extension (swiftlang), which gives live diagnostics for the package. The
   agents can read them, too.
@@ -426,7 +426,7 @@ deleted.
    example for clipped text, which the render doesn't flag.
 4. **Flows:** run XCUITest against `--demo`. For a one-off check, launch the demo app and take a
    window screenshot (`screencapture -l<window id>`).
-5. **Real library:** only when you ask. The app is launched with `open`, so the permission and data
+5. **Real library:** only when the human asks. The app is launched with `open`, so the permission and data
    stay with the app.
 
 Apple's skills come from the `xcode-integration` plugin, which Xcode refreshes with each release,

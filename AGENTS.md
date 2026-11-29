@@ -16,10 +16,10 @@ This app reads a private photo library and can change its albums, and the repo i
 rule below guards one of those facts, and says what enforces it.
 
 - **Nothing deletes or edits a photo.** The app's only write to the library is adding photos to
-  one album and removing them, through `PHAssetCollectionChangeRequest`; you delete them yourself
+  one album and removing them, through `PHAssetCollectionChangeRequest`; a human deletes them
   in Photos. `photos-guard.sh` denies scripting Photos; in code, not enforced yet.
 - **Suggestions never become decisions.** Grouping, rules and the judge may suggest; only the
-  review layer writes a decision, and only in response to your input. Not enforced yet.
+  review layer writes a decision, and only in response to a human's input. Not enforced yet.
 - **Nothing leaves the device.** No code sends image data or library metadata off the device, and
   the app has no network entitlement. Adding one, or any other path off the device, is the
   author's decision, made in a plan. Not enforced yet.
@@ -71,7 +71,7 @@ correctly. The cross-plan picture survives in `docs/design.md`.
 
 Write a plan in the one shape `/plan-advance` edits by heading: `# Title`, `## Context`,
 `## Decisions`, then a top-level `## PR N: <title>` for each PR in landing order, each able to land
-alone, then `## Verification`. Anything else, such as steps for the author or follow-ups, gets its
+alone, then `## Verification`. Anything else, such as steps for the human or follow-ups, gets its
 own `##` section after the PRs. One feature per file: a plan that would hold several becomes
 several plans.
 
@@ -168,7 +168,7 @@ Our worry is not too few docs; it is docs that quietly stop being true.
 
 ## PRs and sizing changes
 
-- We squash-merge PRs, so a PR can have as many commits as you want; it is the atomic unit of
+- We squash-merge PRs, so a PR can have as many commits as needed; it is the atomic unit of
   change.
 - Keep PRs as small and focused as feasible. Smaller PRs are easier to review, easier to
   understand later, and better for `git bisect`.
