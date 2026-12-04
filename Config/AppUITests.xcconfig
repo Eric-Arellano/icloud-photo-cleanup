@@ -1,0 +1,9 @@
+// Build settings for the AppUITests target. Project-wide ones are in Base.xcconfig.
+
+PRODUCT_NAME = $(TARGET_NAME)
+PRODUCT_BUNDLE_IDENTIFIER = dev.icloud-photo-cleanup.AppUITests
+MARKETING_VERSION = 0.1
+CURRENT_PROJECT_VERSION = 1
+GENERATE_INFOPLIST_FILE = YES
+SWIFT_EMIT_LOC_STRINGS = NO
+TEST_TARGET_NAME = PhotoCleanup

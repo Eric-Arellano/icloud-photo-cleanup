@@ -114,7 +114,7 @@ struct SourceScan {
     }
 
     static func swiftFiles() -> [URL] {
-        ["Packages", "App"].flatMap { directory in
+        ["Packages", "App", "AppUITests"].flatMap { directory in
             let enumerator = FileManager.default.enumerator(
                 at: repoRoot.appending(path: directory),
                 includingPropertiesForKeys: nil,

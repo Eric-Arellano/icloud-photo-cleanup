@@ -49,7 +49,11 @@ rule below guards one of those facts, and says what enforces it.
 ## Verifying a change
 
 Run `just lint && just test` before saying a change works, however narrow the change. CI runs the
-same recipes.
+same recipes, plus `just test-ui`.
+
+`just test` builds the UI tests but doesn't run them. Running them turns on macOS's Automation
+Mode, which asks the human for an admin password, so run `just test-ui` locally only when the
+human asks; otherwise CI runs it. Never suggest turning off that password prompt.
 
 A change that builds but has not been run is not verified. Report what you actually ran; if
 something is failing or you skipped a step, say so. A test that fails and then passes unchanged
@@ -109,8 +113,11 @@ Code splits by what it may import:
 - **`PhotoCleanupKit`**, the local Swift package in `Packages/PhotoCleanupKit`, holds all logic. It imports no AppKit or UIKit,
   so it carries over to iOS, and holds nothing that needs the Photos permission at runtime, so
   its tests can't reach the real library.
-- **The app target** holds the views, the `@main` app, and the live PhotoKit adapters. A view
-  wires the package together; logic worth a unit test moves into the package.
+- **The app target**, in `App/`, holds the views, the `@main` app, and the live PhotoKit
+  adapters. A view wires the package together; logic worth a unit test moves into the package.
+- **UI tests**, in `AppUITests/`, launch the app only through `XCUIApplication.launchDemo()`.
+- **Build settings** go in `Config/*.xcconfig`, never in `PhotoCleanup.xcodeproj`; the folders
+  are synchronized, so adding a file leaves the project file alone.
 
 ### Comments
 

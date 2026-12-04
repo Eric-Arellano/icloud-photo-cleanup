@@ -264,23 +264,6 @@ deleted.
   - **The fast loop** is `swift test` on the package.
   - **No CLI touches the real library.** A binary run from a terminal gets the terminal's Photos
     permission, not the app's.
-- **Project setup.** An Xcode project (`PhotoCleanup.xcodeproj`) with a macOS app target, a
-  UI-test target and the local package.
-  - Folders are *synchronized groups*, so adding a file never touches `project.pbxproj`.
-  - Build settings live in text `.xcconfig` files under `Config/`.
-  - Signing: automatic, Personal Team. `DEVELOPMENT_TEAM` lives in a gitignored
-    `Config/Local.xcconfig` (an `.example` is committed), so the public repo carries no team ID.
-    CI builds with `CODE_SIGNING_ALLOWED=NO`.
-  - The bundle ID is reverse-DNS with no personal name, and never changes, because the Photos
-    permission is keyed to it plus the certificate.
-
-  *Rejected: a SwiftPM-only build with a bundling script (the spike's approach), because Xcode's
-  MCP tools, previews, automatic signing and the iOS target all assume a project. Also rejected:
-  XcodeGen/Tuist, to revisit only if pbxproj churn becomes a problem.*
-- **App Sandbox on, with no network entitlement by default.** The only entitlement is the Photos
-  library. iCloud downloads go through PhotoKit's system service. *To verify in inventory PR 3:*
-  that hero downloads work without `com.apple.security.network.client`. The entitlement arrives
-  only with `claude-second-opinion.md`, if ever.
 - **Identity: cloud identifiers.** Every table that records your choices (decisions, deferrals,
   "not similar" labels) keys photos by `PHCloudIdentifier.stringValue`, mapped in bulk at scan time
   (~1.7 s for the library). The device-local `localIdentifier` is only a cache column. Scene IDs
@@ -398,11 +381,8 @@ deleted.
   handling is a pure Swift reducer `(state, key) → (state, effects)` in the package, tested with
   Swift Testing; iPad keyboards reuse it later. Views stay thin and get `#Preview`s fed by the
   demo library.
-- **Tooling:**
-  - XCUITest for flows on `--demo`.
-  - The `Justfile` gains `just build` and `just run-demo`, and `just test` adds `xcodebuild test`.
-- **CI** adds `xcodebuild build test` unsigned on the demo library. Tests that need the on-device
-  model skip when it's unavailable.
+- **Tooling:** XCUITest for flows on `--demo`, and `just run-demo`.
+- **CI:** tests that need the on-device model skip when it's unavailable.
 
 ### How the human and the agents work
 
@@ -428,7 +408,7 @@ deleted.
 
 Apple's skills come from the `xcode-integration` plugin, which Xcode refreshes with each release,
 so they aren't vendored. How the VS Code extension loads them (a local plugin marketplace, or an
-export into a gitignored skills folder) is foundation PR 3's first task. The sibling skills
+export into a gitignored skills folder) is the first task of `repo-foundation.md`'s agent-tooling PR. The sibling skills
 (plan-adopt, plan-advance, test-rigor, prune-comments) are vendored as before.
 
 ### Layout (target)
