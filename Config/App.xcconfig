@@ -1,0 +1,31 @@
+// Build settings for the PhotoCleanup app target. Project-wide ones are in Base.xcconfig.
+
+PRODUCT_NAME = $(TARGET_NAME)
+// Never change it. The Photos permission is keyed to the bundle ID plus the signing certificate,
+// so a new one loses the grant, and .claude/settings.json and .claude/hooks/photos-guard.sh name
+// the app's container by it.
+PRODUCT_BUNDLE_IDENTIFIER = dev.icloud-photo-cleanup.PhotoCleanup
+MARKETING_VERSION = 0.1
+CURRENT_PROJECT_VERSION = 1
+
+GENERATE_INFOPLIST_FILE = YES
+INFOPLIST_KEY_LSApplicationCategoryType = public.app-category.photography
+INFOPLIST_KEY_NSPhotoLibraryUsageDescription = PhotoCleanup groups similar shots and flags low-value photos for you to review. It adds the photos you mark to one album, which you delete in Photos. Nothing leaves this Mac.
+
+// The sandbox's only opening is the Photos library. There is deliberately no network
+// entitlement: AGENTS.md § Hard rules, nothing leaves the device. iCloud downloads go through
+// PhotoKit's system service; library-inventory.md PR 3 checks that they work without one.
+// Don't confuse ENABLE_FILE_ACCESS_PICTURE_FOLDER, the ~/Pictures folder, with the library.
+ENABLE_APP_SANDBOX = YES
+ENABLE_RESOURCE_ACCESS_PHOTO_LIBRARY = YES
+ENABLE_HARDENED_RUNTIME = YES
+
+// The app target holds only views, so it defaults to the main actor; the package's logic stays
+// nonisolated (.claude/rules/swift.md).
+SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor
+SWIFT_APPROACHABLE_CONCURRENCY = YES
+SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES
+
+ENABLE_PREVIEWS = YES
+COMBINE_HIDPI_IMAGES = YES
+LD_RUNPATH_SEARCH_PATHS = $(inherited) @executable_path/../Frameworks
